@@ -1,3 +1,4 @@
+import math
 import os
 import random
 import sys
@@ -24,6 +25,9 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     return yoko, tate
 
 def gameover(screen: pg.Surface) -> None: #演習1
+    """
+    ゲームオーバー時に半透明の黒画面と「Game Over」・泣き顔こうかとんを5秒間表示する
+    """
     black_img = pg.Surface((WIDTH, HEIGHT))
     pg.draw.rect(black_img, (0, 0, 0), pg.Rect(0, 0, WIDTH, HEIGHT))
     black_img.set_alpha(200)
@@ -41,6 +45,9 @@ def gameover(screen: pg.Surface) -> None: #演習1
     time.sleep(5)    
 
 def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:  #演習2
+    """
+    10段階の大きさを変えた爆弾Surfaceのリストと加速度のリストを生成する
+    """
     bb_imgs = []
     for r in range(1, 11):
         bb_img = pg.Surface((20*r, 20*r))
@@ -52,6 +59,9 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:  #演習2
 
 
 def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]: #演習3
+    """
+    移動量タプルと対応するこうかとん画像Surfaceの辞書を返す
+    """
     kk_img = pg.image.load("fig/3.png")
     kk_img_r = pg.transform.flip(kk_img, True, False)
     kk_dict = {
@@ -66,6 +76,28 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]: #演習3
         (-5, -5): pg.transform.rotozoom(kk_img, -45, 0.9),
     }
     return kk_dict
+
+
+def calc_orientation( #演習4
+    org: pg.Rect,
+    dst: pg.Rect,
+    current_xy: tuple[float, float]
+) -> tuple[float, float]:
+    """
+    orgから見てdstがある方向ベクトル（ノルム√50）を返す
+    距離が300未満の場合は慣性としてcurrent_xyをそのまま返す
+    引数：org（爆弾Rect），dst（こうかとんRect），current_xy（現在の移動方向ベクトル）
+    戻り値：正規化後の方向ベクトル（vx, vy）またはcurrent_xy
+    """
+    dx = dst.centerx - org.centerx
+    dy = dst.centery - org.centery
+    norm = math.sqrt(dx**2 + dy**2)
+    if norm < 300:
+        return current_xy
+    vx = dx / norm * math.sqrt(50)
+    vy = dy / norm * math.sqrt(50)
+    return vx, vy
+
 
 
 def main():
@@ -107,6 +139,7 @@ def main():
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
         screen.blit(kk_img, kk_rct)
 
+        vx, vy = calc_orientation(bb_rct, kk_rct, (vx, vy))
         avx = vx * bb_accs[min(tmr//500, 9)]
         avy = vy * bb_accs[min(tmr//500, 9)]
         bb_img = bb_imgs[min(tmr//500, 9)]
