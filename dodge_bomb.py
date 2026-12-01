@@ -15,15 +15,10 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
 def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
-    """
-    引数：こうかとんRectかばくだんRect
-    戻り値：タプル（横方向判定結果，縦方向判定結果）
-    画面内ならTrue，画面外ならFalse
-    """
     yoko, tate = True, True
-    if obj_rct.left < 0 or WIDTH < obj_rct.right:  # 横方向判定
+    if obj_rct.left < 0 or WIDTH < obj_rct.right:
         yoko = False
-    if obj_rct.top < 0 or HEIGHT < obj_rct.bottom:  # 縦方向判定
+    if obj_rct.top < 0 or HEIGHT < obj_rct.bottom: 
         tate = False
     return yoko, tate
 
@@ -49,7 +44,8 @@ def main():
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 return
-
+        if kk_rct.colliderect(bb_rct):
+         return
         screen.blit(bg_img, [0, 0])
 
         key_lst = pg.key.get_pressed()
