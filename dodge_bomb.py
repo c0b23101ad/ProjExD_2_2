@@ -1,6 +1,7 @@
 import os
 import random
 import sys
+import time
 import pygame as pg
 
 
@@ -21,6 +22,23 @@ def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
     if obj_rct.top < 0 or HEIGHT < obj_rct.bottom: 
         tate = False
     return yoko, tate
+
+def gameover(screen: pg.Surface) -> None:
+    black_img = pg.Surface((WIDTH, HEIGHT))
+    pg.draw.rect(black_img, (0, 0, 0), pg.Rect(0, 0, WIDTH, HEIGHT))
+    black_img.set_alpha(200)
+    fonto = pg.font.Font(None, 80)
+    txt = fonto.render("Game Over", True, (255, 255, 255))
+    txt_rct = txt.get_rect(center=(WIDTH/2, HEIGHT/2))
+    black_img.blit(txt, txt_rct)
+    kk_cry_img = pg.transform.rotozoom(pg.image.load("fig/8.png"), 0, 0.9)
+    kk_cry_rct1 = kk_cry_img.get_rect(center=(WIDTH/2 - 200, HEIGHT/2))
+    kk_cry_rct2 = kk_cry_img.get_rect(center=(WIDTH/2 + 200, HEIGHT/2))
+    black_img.blit(kk_cry_img, kk_cry_rct1)
+    black_img.blit(kk_cry_img, kk_cry_rct2)
+    screen.blit(black_img, [0, 0])
+    pg.display.update()
+    time.sleep(5)    
 
 
 def main():
@@ -45,7 +63,8 @@ def main():
             if event.type == pg.QUIT:
                 return
         if kk_rct.colliderect(bb_rct):
-         return
+            gameover(screen)
+            return
         screen.blit(bg_img, [0, 0])
 
         key_lst = pg.key.get_pressed()
