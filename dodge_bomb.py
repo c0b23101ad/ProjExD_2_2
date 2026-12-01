@@ -51,11 +51,29 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:  #演習2
     return bb_imgs, bb_accs
 
 
+def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]: #演習3
+    kk_img = pg.image.load("fig/3.png")
+    kk_img_r = pg.transform.flip(kk_img, True, False)
+    kk_dict = {
+        (0, 0): pg.transform.rotozoom(kk_img, 0, 0.9),
+        (-5, 0): pg.transform.rotozoom(kk_img, 0, 0.9),
+        (-5, +5): pg.transform.rotozoom(kk_img, 45, 0.9),
+        (0, +5): pg.transform.rotozoom(kk_img_r, -90, 0.9),
+        (+5, +5): pg.transform.rotozoom(kk_img_r, -45, 0.9),
+        (+5, 0): pg.transform.rotozoom(kk_img_r, 0, 0.9),
+        (+5, -5): pg.transform.rotozoom(kk_img_r, 45, 0.9),
+        (0, -5): pg.transform.rotozoom(kk_img_r, 90, 0.9),
+        (-5, -5): pg.transform.rotozoom(kk_img, -45, 0.9),
+    }
+    return kk_dict
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
     bg_img = pg.image.load("fig/pg_bg.jpg")
-    kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    kk_imgs = get_kk_imgs()
+    kk_img = kk_imgs[(0, 0)]
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
 
@@ -83,6 +101,7 @@ def main():
             if key_lst[key]:
                 sum_mv[0] += tpl[0]
                 sum_mv[1] += tpl[1]
+        kk_img = kk_imgs[tuple(sum_mv)]        
         kk_rct.move_ip(sum_mv)
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
